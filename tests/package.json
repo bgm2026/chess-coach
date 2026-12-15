@@ -1,0 +1,11 @@
+{
+  "name": "chess-coach-tests",
+  "private": true,
+  "description": "Browser regression test for Chess coach. Dev only; the site itself has no npm dependencies.",
+  "scripts": {
+    "test": "node regression.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

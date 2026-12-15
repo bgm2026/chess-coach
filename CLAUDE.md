@@ -60,6 +60,24 @@ python3 -m http.server 8765
 
 Open http://localhost:8765/ . Appending `#debug` exposes `window.__cc` (state) and `window.__fx` (`battle`, `mateScene`) for scripted checks, for example `__fx.battle({t:'q',c:'w'},{t:'n',c:'b'},'explode')`. Playwright with headless Chrome works for screenshots and simulated games (Stockfish loads from jsDelivr, so it needs network access).
 
+## Regression test
+
+`tests/regression.js` is a Playwright script. It serves the repo itself (no separate server needed), then:
+
+- plays about 10 moves as White at 800 and at 1600 Elo, checking after every opponent reply that all four coach sections are filled in and that "Your last move" appears;
+- cycles the Battles button through PG-13, off and R and runs one capture fight at each level;
+- plays the checkmate finale and closes it.
+
+It fails on any console error or page error, a missing coach section, or Stockfish not loading. The favicon 404 is ignored because the site has no favicon. One run takes about a minute and a half and needs network access for jsDelivr.
+
+```
+cd tests
+npm install
+npm test
+```
+
+It uses the installed Google Chrome. Without Chrome, run `npx playwright install chromium` once. Set `HEADED=1` to watch it and `MOVES=4` for a quicker run. Run it before every push.
+
 ## Deploy
 
 Commit and push to `main`. GitHub Pages rebuilds in about a minute.
