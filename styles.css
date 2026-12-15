@@ -66,8 +66,8 @@ button:disabled{opacity:.4;cursor:default}
 .card li::before{content:"";position:absolute;left:2px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--mut)}
 .sub{color:var(--mut);font-size:14px}
 #theirs{border-left:5px solid var(--amb)}
-#theirs.fresh{animation:pop .9s ease}
-@keyframes pop{0%{box-shadow:0 0 0 0 rgba(242,165,22,.6)}100%{box-shadow:0 0 0 14px rgba(242,165,22,0)}}
+#theirs.fresh{animation:cardglow .9s ease}
+@keyframes cardglow{0%{box-shadow:0 0 0 0 rgba(242,165,22,.6)}100%{box-shadow:0 0 0 14px rgba(242,165,22,0)}}
 .cols{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:620px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .col h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}

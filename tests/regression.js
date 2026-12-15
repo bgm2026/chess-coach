@@ -143,6 +143,12 @@ async function battles(browser, base) {
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}/`;
+  // Every local CSS/JS tag in index.html must carry the same ?v= cache-busting value.
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const tags = [...html.matchAll(/(?:src|href)="((?!https?:)[^"]+\.(?:js|css)(?:\?[^"]*)?)"/g)].map(m => m[1]);
+  const vers = new Set(tags.map(t => (t.match(/\?v=([\w.-]+)$/) || [])[1]));
+  if (!tags.length || vers.size !== 1 || vers.has(undefined)) fail(`index.html asset versions must match and be present: ${tags.join(', ')}`);
+  else ok(`asset version ${[...vers][0]} on ${tags.length} files`);
   const browser = await launch();
   console.log(`Serving ${ROOT} at ${base} (${browser.version()})`);
   try {

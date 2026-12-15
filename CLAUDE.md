@@ -81,3 +81,5 @@ It uses the installed Google Chrome. Without Chrome, run `npx playwright install
 ## Deploy
 
 Commit and push to `main`. GitHub Pages rebuilds in about a minute.
+
+GitHub Pages caches files for about 10 minutes, so `index.html` loads every local asset with a version query (`styles.css?v=20261215`, `coach.js?v=...`, `battle.js?v=...`, `app.js?v=...`). When a push changes any CSS or JS file, set all four to the same new value (the date, YYYYMMDD, plus a letter if needed for a second deploy that day) so visitors never mix old and new files. The regression test fails if the four values differ or one is missing.
