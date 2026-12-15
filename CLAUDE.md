@@ -8,10 +8,11 @@ No build step, no framework. Plain files served as-is.
 
 | File | What it holds |
 |---|---|
-| `index.html` | Markup, SVG piece symbols (`<symbol id="k|q|r|b|n|p">`) and gradients, setup dialog. Loads scripts in this order: chess.js (CDN), `coach.js`, `app.js`. |
+| `index.html` | Markup, SVG piece symbols (`<symbol id="k|q|r|b|n|p">`) and gradients, setup dialog. Loads scripts in this order: chess.js (CDN), `coach.js`, `battle.js`, `app.js`. |
 | `styles.css` | All styles. Light/dark via `light-dark()` and `data-theme` on the root. Board colors are `--lt` / `--dk`. |
 | `coach.js` | Pure logic, globals, no DOM. Board parsing and attack maps, tactic detection (`explainMove`), game phase and tiered plans (`phaseInfo`, `planFor`), threats and opportunities (`nowItems`), opponent model (`pickMove`, `pickBook`, `depthFor`, Elo tables), opening names (`BOOK`, `BOOKT`), the fallback engine source (`LITE_SRC`). |
-| `app.js` | Everything with the DOM, wrapped in one `{ }` block. Engine wrapper (`Eng`), state (`S`), board render and move animation, the four coach sections, game flow (`userMove`, `oppTurn`, `finish`), battle mode, checkmate finale, sound. |
+| `battle.js` | Battle mode, wrapped in one `{ }` block: synthesized sound (`SND`), particles, fight stage and fighters, `brawl`, finishers (`FIN`, `FIN_R`, `attack2`/`attackR`, `finisher`/`finisherR`), R-rated aftermath, checkmate finale (`mateScene`), settings (`FX`). Also owns `pcSvg`. Exposes `window.Battle = {FX, SND, battle, mateScene, pcSvg}`, which `app.js` reads at the top. Must load before `app.js`. |
+| `app.js` | Everything else with the DOM, wrapped in one `{ }` block. Engine wrapper (`Eng`), state (`S`), board render and move animation, the four coach sections, game flow (`userMove`, `oppTurn`, `finish`), header buttons and setup dialog. |
 
 ## External dependencies
 
@@ -41,7 +42,7 @@ No build step, no framework. Plain files served as-is.
 
 Header button cycles `FX.lvl`: 2 = R (cartoon gore, paper-cutout stepped motion, mountain backdrop, tombstone and ghost aftermath), 0 = off, 1 = PG-13 (smooth, no blood). Stored in localStorage `cc-battle`. Sound is synthesized with WebAudio (`SND`), toggle stored in `cc-sound`.
 
-Fight flow (`battle()`): intro and taunts, `brawl()` (health bars, clash, counter, block on underdog fights, 3-hit combo), then a finisher chosen from `FIN` (PG-13) or `FIN_R` (R) by attacker type, run by `attack2`/`attackR` and `finisher`/`finisherR`. Checkmate plays `mateScene()`. Tapping the stage skips a fight. Battle dialogue is deliberately over-the-top Gen Z slang; coaching text stays plain and clear.
+All of this lives in `battle.js`. Fight flow (`battle()`): intro and taunts, `brawl()` (health bars, clash, counter, block on underdog fights, 3-hit combo), then a finisher chosen from `FIN` (PG-13) or `FIN_R` (R) by attacker type, run by `attack2`/`attackR` and `finisher`/`finisherR`. Checkmate plays `mateScene()`. Tapping the stage skips a fight. Battle dialogue is deliberately over-the-top Gen Z slang; coaching text stays plain and clear.
 
 ## Conventions
 
