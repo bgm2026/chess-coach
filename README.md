@@ -4,4 +4,6 @@ A browser chess trainer: pick your Elo, play a human-like engine opponent (Stock
 
 Live: https://bgm2026.github.io/chess-coach/
 
-Single self-contained `index.html`. Loads chess.js and Stockfish 10 from jsDelivr.
+Plain HTML, CSS and JavaScript with no build step: `index.html`, `styles.css`, `coach.js` (chess logic and coaching) and `app.js` (UI, engine, battle mode). Loads chess.js and Stockfish 10 from jsDelivr. See `CLAUDE.md` for architecture notes.
+
+Run locally: `python3 -m http.server 8765` and open http://localhost:8765/
