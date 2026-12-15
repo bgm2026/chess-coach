@@ -52,7 +52,8 @@ const Eng={kind:null,w:null,lw:null,q:[],cur:null,
 
 /* ---------- state ---------- */
 const S={elo:1200,me:'w',game:null,U:[],T:null,busy:false,flip:false,sel:null,legal:[],hist:[],arrows:[],hang:[],over:true,gen:0,last:null,opMove:null,evl:null,losses:[],bad:0,pend:null,phase:null,phaseLog:[],shift:null,swing:0,anim:null,their:null,oppTags:[],reveal:true,N:null,cands:[]};
-try{const e=+localStorage.getItem('cc-elo');if(e>=400&&e<=2400)S.elo=e;if(localStorage.getItem('cc-reveal')==='0')S.reveal=false}catch(e){}
+S.coach=true;S.peek=false;
+try{const e=+localStorage.getItem('cc-elo');if(e>=400&&e<=2400)S.elo=e;if(localStorage.getItem('cc-reveal')==='0')S.reveal=false;if(localStorage.getItem('cc-coach')==='0')S.coach=false}catch(e){}
 const LEVELS=[[799,'Beginner','Still learning. Often leaves pieces hanging and misses simple threats, but grabs anything you leave loose.'],[1199,'Casual player','Knows the basics and sees one-move threats. Misses forks, pins and two-move ideas.'],[1599,'Club player','Solid opening knowledge and spots short tactics. Still makes positional errors and the occasional blunder.'],[1999,'Strong club player','Calculates well and punishes loose pieces. Mistakes are rare and subtle.'],[2400,'Expert','Near master strength. Expect to be outplayed and learn from it.']];
 const lvl=e=>LEVELS.find(l=>e<=l[0]);
 
@@ -85,7 +86,7 @@ function cxy(s){const q=xy(s),x=S.flip?7-q[0]:q[0],y=S.flip?q[1]:7-q[1];return [
 function drawArrows(){
   const col={o:'#f2a516',r:'#e5484d',g:'#2f9e5b',b:'#3b82f6'};
   $('ag').innerHTML=S.arrows.map(a=>{const p=cxy(a.from),q=cxy(a.to),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,k=(L-32)/L;
-    return '<line x1="'+p[0]+'" y1="'+p[1]+'" x2="'+(p[0]+dx*k)+'" y2="'+(p[1]+dy*k)+'" stroke="'+col[a.c]+'" stroke-width="17" stroke-linecap="round" opacity=".85" marker-end="url(#m-'+a.c+')"/>'}).join('');
+    return '<line class="a-'+a.c+'" x1="'+p[0]+'" y1="'+p[1]+'" x2="'+(p[0]+dx*k)+'" y2="'+(p[1]+dy*k)+'" stroke="'+col[a.c]+'" stroke-width="17" stroke-linecap="round" opacity=".85" marker-end="url(#m-'+a.c+')"/>'}).join('');
 }
 function renderMoves(){
   let h='';S.hist.forEach((m,i)=>{if(m.color==='w'||i===0)h+='<span class="n">'+m.num+'.</span>'+(m.color==='b'?'<span>…</span>':'');
@@ -208,7 +209,7 @@ $('reveal').addEventListener('click',()=>{S.reveal=!S.reveal;try{localStorage.se
 /* ---------- game flow ---------- */
 function userMove(m){
   const fen0=S.game.fen(),Ub=S.U,full=+fen0.split(' ')[5],sans=S.hist.map(x=>x.san),rev=S.reveal;
-  S.game.move({from:m.from,to:m.to,promotion:m.promotion});SND.init();
+  S.game.move({from:m.from,to:m.to,promotion:m.promotion});SND.init();setPeek(false);
   if(m.captured)S.battleP=battle({t:m.piece,c:m.color},{t:m.captured,c:other(m.color)});
   S.hist.push({san:m.san,color:m.color,num:full});S.last={from:m.from,to:m.to};S.opMove=null;S.anim=null;
   S.sel=null;S.legal=[];S.arrows=[];S.hang=[];
@@ -308,6 +309,7 @@ function finish(kind){
   $('opts').innerHTML=h;$('opts').classList.remove('dim');$('best').innerHTML='';$('best').classList.add('hide');$('again').onclick=()=>$('setup').classList.remove('off');
   if(g.in_checkmate()){const lm=g.history({verbose:true}).slice(-1)[0];mateScene(lm.color===S.me,{t:lm.piece,c:lm.color},lm.san).then(again=>{if(again)$('setup').classList.remove('off')})}
   setSt('meSt','Game over');setSt('oppSt','Game over');S.arrows=S.arrows.filter(a=>a.c==='o');render();updBtns();
+  setPeek(true);/* always show the game summary, even with the coach off */
 }
 $('undo').addEventListener('click',()=>{
   if(S.busy||!S.hist.some(m=>m.color===S.me))return;S.gen++;
@@ -321,6 +323,18 @@ $('fxb').addEventListener('click',()=>{FX.lvl=(FX.lvl+2)%3;FX.on=FX.lvl>0;try{lo
 $('snd').addEventListener('click',()=>{FX.snd=!FX.snd;SND.init();try{localStorage.setItem('cc-sound',FX.snd?'1':'0')}catch(e){}fxBtns()});
 fxBtns();
 $('newg').addEventListener('click',()=>{S.gen++;S.busy=false;$('setup').classList.remove('off')});
+/* coach visibility: on shows the coach all the time; off hides it (cards, last move review, hint arrows,
+   hanging-piece rings) until the player asks for help with the current move. CSS does the hiding. */
+function coachUI(){document.body.classList.toggle('nocoach',!S.coach);document.body.classList.toggle('peek',S.peek);
+  $('coachb').textContent='Coach: '+(S.coach?'on':'off');$('coachb').setAttribute('aria-pressed',S.coach);
+  $('peek').textContent=S.peek?'Hide help':'Help with this move';$('peek').setAttribute('aria-pressed',S.peek);
+  [...$('coachSeg').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='1')===S.coach))}
+function setPeek(v){if(S.peek===v)return;S.peek=v;coachUI()}
+function setCoach(v){S.coach=v;S.peek=false;try{localStorage.setItem('cc-coach',v?'1':'0')}catch(e){}coachUI()}
+$('coachb').addEventListener('click',()=>setCoach(!S.coach));
+$('coachSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCoach(b.dataset.v==='1')});
+$('peek').addEventListener('click',()=>{setPeek(!S.peek);if(S.peek&&matchMedia('(max-width:939px)').matches)$('theirs').scrollIntoView({behavior:'smooth',block:'start'})});
+coachUI();
 
 /* ---------- setup ---------- */
 const PRE=[[600,'Beginner'],[1000,'Casual'],[1400,'Club'],[1800,'Strong'],[2200,'Expert']];
@@ -333,7 +347,7 @@ $('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('go').addEventListener('click',async()=>{
   SND.init();
   try{localStorage.setItem('cc-elo',S.elo)}catch(e){}
-  $('setup').classList.add('off');
+  $('setup').classList.add('off');setPeek(false);
   S.me=side==='r'?(Math.random()<.5?'w':'b'):side;S.flip=S.me==='b';
   Object.assign(S,{game:new Chess(),hist:[],losses:[],U:[],T:null,over:false,last:null,opMove:null,arrows:[],hang:[],sel:null,legal:[],evl:null,bad:0,phase:null,phaseLog:[],shift:null,swing:0,their:null,oppTags:[],N:null});S.gen++;
   const oc=other(S.me);$('oppIcon').setAttribute('class','pc '+oc);$('oppIcon').parentElement.style.background=oc==='w'?'#fff':'#232c38';

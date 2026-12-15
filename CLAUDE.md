@@ -38,6 +38,8 @@ No build step, no framework. Plain files served as-is.
 
 "Your last move" review sits under the board. "Hide answers" hides sections 2 and 3's moves.
 
+Coach on/off: the header button "Coach: on/off" and the setup dialog choice ("Always on" / "When I ask") set `S.coach`, saved in localStorage `cc-coach` (default on). Off adds `nocoach` to `<body>`, and CSS hides the four cards, "Your last move", "Hide answers", the red/green/blue hint arrows (`#ag .a-r/.a-g/.a-b`) and the hanging-piece rings. The opponent's orange move arrow and the Moves list stay. "Help with this move" (`#peek`, shown only when off) adds `peek` to show everything for the current move; `setPeek(false)` runs when the player moves or starts a game, and `finish()` sets it so the game summary always shows. The coach keeps computing in the background either way, so peeking is instant and grades are kept.
+
 ## Battle mode
 
 Header button cycles `FX.lvl`: 2 = R (cartoon gore, paper-cutout stepped motion, mountain backdrop, tombstone and ghost aftermath), 0 = off, 1 = PG-13 (smooth, no blood). Stored in localStorage `cc-battle`. Sound is synthesized with WebAudio (`SND`), toggle stored in `cc-sound`.
@@ -66,7 +68,8 @@ Open http://localhost:8765/ . Appending `#debug` exposes `window.__cc` (state) a
 
 - plays about 10 moves as White at 800 and at 1600 Elo, checking after every opponent reply that all four coach sections are filled in and that "Your last move" appears;
 - cycles the Battles button through PG-13, off and R and runs one capture fight at each level;
-- plays the checkmate finale and closes it.
+- plays the checkmate finale and closes it;
+- picks "When I ask" in setup and checks that the coach and hints are hidden, that "Help with this move" shows all four sections for one move only, and that the setting survives a reload.
 
 It fails on any console error or page error, a missing coach section, or Stockfish not loading. The favicon 404 is ignored because the site has no favicon. One run takes about a minute and a half and needs network access for jsDelivr.
 

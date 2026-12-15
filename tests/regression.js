@@ -1,6 +1,6 @@
 // Regression test: plays about 10 moves at 800 and 1600 Elo, checks the four coach
-// sections after every opponent reply, runs one battle at each intensity (off, PG-13, R)
-// and the checkmate finale, and fails on any console error or page error.
+// sections after every opponent reply, runs one battle at each intensity (off, PG-13, R),
+// the checkmate finale and the Coach on/off toggle, and fails on any console error or page error.
 //
 // Run:  cd tests && npm install && npm test
 // Env:  HEADED=1 to watch, MOVES=n to change the number of moves per game.
@@ -140,6 +140,45 @@ async function battles(browser, base) {
   await ctx.close();
 }
 
+// Coach toggle: "When I ask" hides the coaching and hint arrows, "Help with this move" shows them
+// for one move, and the choice is saved across reloads.
+async function coachToggle(browser, base) {
+  console.log('\nCoach toggle');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  watch(page, 'coach toggle');
+  await page.goto(base + '#debug');
+  await page.evaluate(() => localStorage.setItem('cc-battle', '0'));
+  await page.reload();
+  await page.click('#coachSeg [data-v="0"]');
+  await page.click('#go');
+  const myTurn = () => page.waitForFunction(() => { const S = window.__cc; return !S.over && !S.busy && S.game.turn() === S.me && S.U.length > 0; }, null, { timeout: 90000 });
+  const state = () => page.evaluate(() => {
+    const shown = id => { const e = document.getElementById(id); return getComputedStyle(e).display !== 'none' && !e.classList.contains('hide'); };
+    return { btn: document.getElementById('coachb').textContent, cards: ['theirs', 'opts', 'best', 'plan', 'last'].filter(shown), peekBtn: shown('peek'),
+      hints: [...document.querySelectorAll('#ag line')].filter(l => getComputedStyle(l).display !== 'none' && l.getAttribute('class') !== 'a-o').length,
+      rings: [...document.querySelectorAll('.sq.hang')].filter(e => getComputedStyle(e, '::after').display !== 'none').length };
+  });
+  for (const [f, t] of [['e2', 'e4'], ['d2', 'd4']]) { await myTurn(); await page.click(`#board [data-s="${f}"]`); await page.click(`#board [data-s="${t}"]`); }
+  await myTurn();
+  let st = await state();
+  if (st.btn !== 'Coach: off' || st.cards.length || !st.peekBtn || st.hints || st.rings) fail(`coach off: expected everything hidden, got ${JSON.stringify(st)}`); else ok('coach off hides cards, review and hint arrows');
+  await page.click('#peek');
+  st = await state();
+  if (st.cards.length < 5 || !st.hints) fail(`help with this move: expected coach shown, got ${JSON.stringify(st)}`);
+  else if (await checkCoach(page, 'help with this move', true)) ok('help with this move shows all four sections and hints');
+  const uci = await page.evaluate(() => window.__cc.U[0].uci);
+  await page.click(`#board [data-s="${uci.slice(0, 2)}"]`); await page.click(`#board [data-s="${uci.slice(2, 4)}"]`);
+  await myTurn();
+  st = await state();
+  if (st.cards.length) fail(`help did not switch off after moving: ${JSON.stringify(st)}`); else ok('help switches off after the move');
+  await page.reload();
+  if (await page.textContent('#coachb') !== 'Coach: off' || await page.getAttribute('#coachSeg [data-v="0"]', 'aria-pressed') !== 'true') fail('coach setting not saved across reload'); else ok('coach setting saved');
+  await page.click('#coachSeg [data-v="1"]');
+  if (await page.evaluate(() => document.body.classList.contains('nocoach'))) fail('Always on did not turn the coach back on'); else ok('Always on restores the coach');
+  await ctx.close();
+}
+
 (async () => {
   const srv = await serve();
   const base = `http://127.0.0.1:${srv.address().port}/`;
@@ -155,6 +194,7 @@ async function battles(browser, base) {
     await playGame(browser, base, 800);
     await playGame(browser, base, 1600);
     await battles(browser, base);
+    await coachToggle(browser, base);
   } catch (e) { fail('unexpected: ' + e.message.split('\n')[0]); }
   await browser.close();
   srv.close();

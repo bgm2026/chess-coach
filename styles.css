@@ -218,3 +218,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--vio)}
 .lab{font-size:13px;font-weight:800;color:var(--mut)}
 #go{width:100%;background:var(--vio);border-color:var(--vio);color:#fff;font-size:17px;min-height:54px}
 #engSt{font-size:13px;color:var(--mut);text-align:center;margin-top:10px}
+/* coach off: hide the coaching and board hints unless the player asks for help this move (body.peek) */
+#peek{display:none}
+.nocoach #peek{display:block;flex:1.4;border-color:var(--blu);color:var(--blu)}
+.nocoach.peek #peek{background:var(--blu);color:#fff}
+.nocoach:not(.peek) :is(#theirs,#opts,#best,#plan,#last,#reveal){display:none!important}
+.nocoach:not(.peek) .sq.hang::after,.nocoach:not(.peek) #ag :is(.a-r,.a-g,.a-b){display:none}

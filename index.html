@@ -7,7 +7,7 @@
 <meta name="claude:search" content="An interactive chess trainer with an optional battle mode, where you pick your Elo rating and play a computer opponent that plays like a human at that level. Captures play short animated arena fights between the pieces, and checkmate triggers a big celebration with confetti. A coach panel shows the immediate threats and opportunities, a game plan for the opening, middlegame and endgame that updates as the phase changes, and explains why the opponent made each move. Clean modern board with arrows, move animation and an evaluation bar, similar to a lesson mode on a chess site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261215">
+<link rel="stylesheet" href="styles.css?v=20261215b">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -25,7 +25,7 @@
 
 <header class="top">
   <h1>Chess coach</h1>
-  <nav><button id="fxb" aria-pressed="true" title="Cycle battle intensity">Battles: R</button><button id="snd" aria-pressed="true">Sound on</button><button id="flip" aria-label="Flip board">Flip</button><button id="newg">New game</button></nav>
+  <nav><button id="coachb" aria-pressed="true" title="Show or hide the coach panel and hints">Coach: on</button><button id="fxb" aria-pressed="true" title="Cycle battle intensity">Battles: R</button><button id="snd" aria-pressed="true">Sound on</button><button id="flip" aria-label="Flip board">Flip</button><button id="newg">New game</button></nav>
 </header>
 
 <main class="wrap">
@@ -44,7 +44,7 @@
   </div>
   <div class="bar"><div class="av" style="background:#fff;border:1px solid var(--line)"><svg class="pc w" style="position:static;width:26px;height:26px" id="meIcon"><use href="#k"/></svg></div><div><b>You</b><br><small id="evTxt">Eval 0.0</small></div><span class="mat" id="myMat"></span><span class="st" id="meSt">Waiting</span></div>
   <div id="evline" title="Evaluation: your share of the bar"><i></i></div>
-  <div class="act"><button id="reveal">Hide answers</button><button id="undo">Take back</button></div>
+  <div class="act"><button id="peek" aria-pressed="false">Help with this move</button><button id="reveal">Hide answers</button><button id="undo">Take back</button></div>
   <div class="lastmv hide" id="last"></div>
 </section>
 
@@ -67,14 +67,16 @@
     <div class="seg" id="pre"></div>
     <div class="lab">Play as</div>
     <div class="seg" id="side"><button data-v="w" aria-pressed="true">White</button><button data-v="r" aria-pressed="false">Random</button><button data-v="b" aria-pressed="false">Black</button></div>
+    <div class="lab">Coach</div>
+    <div class="seg" id="coachSeg"><button data-v="1" aria-pressed="true">Always on</button><button data-v="0" aria-pressed="false">When I ask</button></div>
     <button id="go">Start game</button>
     <div id="engSt">Loading engine…</div>
   </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chess.js@0.10.3/chess.js"></script>
-<script src="coach.js?v=20261215"></script>
-<script src="battle.js?v=20261215"></script>
-<script src="app.js?v=20261215"></script>
+<script src="coach.js?v=20261215b"></script>
+<script src="battle.js?v=20261215b"></script>
+<script src="app.js?v=20261215b"></script>
 </body>
 </html>
